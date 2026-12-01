@@ -26,7 +26,7 @@ class Metropolis:
             
         self.n_steps = n_steps
         self.accept_th = accept_th
-        self.step = np.array(step)
+        self.step = np.array(step, dtype=float)
         self.rng = np.random.default_rng(seed)    
         
         self.signs = {k: np.sign(v) for k, v in self.inputs.items()}
@@ -69,6 +69,57 @@ class Metropolis:
 
         model.init(self.params, *grid)
         return model
+    
+    
+    def find_step(self, n_burn=50, window=25, target=0.25):
+        theta = self.theta0.copy()
+        n_win = 0
+
+        for i in range(n_burn):
+            prop = self.propose(theta)
+            out = self.evaluate(prop)
+
+            if out[3] < self.accept_th:
+                theta = prop
+                n_win += 1
+
+            if (i + 1) % window == 0:
+                rate = n_win / window
+                self.step = self.step * np.exp(2 * (rate - target))
+                self.log(f"adaptation {i + 1} of {n_burn}, rate = {rate:.2f}, step = {self.step}")
+                n_win = 0
+       
+                
+    def propose_one(self, theta, j):
+        while True:
+            prop = theta.copy()
+            prop[j] += self.step[j] * self.rng.standard_normal()
+            if self.lower[j] <= prop[j] <= self.upper[j]:
+                return prop
+
+
+    def find_step_single(self, n_burn=50, window=25, target=0.25):
+        n = len(self.param_names)
+        theta = self.theta0.copy()
+        n_win = np.zeros(n)
+        n_try = np.zeros(n)
+
+        for i in range(n_burn * n):
+            j = i % n
+            prop = self.propose_one(theta, j)
+            out = self.evaluate(prop)
+
+            n_try[j] += 1
+            if out[3] < self.accept_th:
+                theta = prop
+                n_win[j] += 1
+
+            if n_try[j] == window:
+                rate = n_win[j] / window
+                self.step[j] = self.step[j] * np.exp(2 * (rate - target))
+                self.log(f"adaptation {self.param_names[j]}, rate = {rate:.2f}, step = {self.step[j]:.4f}")
+                n_win[j] = 0
+                n_try[j] = 0
 
 
     def evaluate(self, theta):
@@ -104,6 +155,9 @@ class Metropolis:
         os.makedirs(folder, exist_ok=True)
         self.log_file = open(f"{folder}/{'-'.join(self.param_names)}.log", "w")
         self.start_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+        self.find_step_single()
+        self.find_step()        
 
         theta = self.theta0.copy()
         self.chain = [theta.copy()]
