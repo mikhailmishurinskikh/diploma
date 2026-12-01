@@ -1,4 +1,7 @@
 import pybamm
+from pathlib import Path
+
+root = Path(__file__).resolve().parent
 
 def paramsDFN():
     return pybamm.ParameterValues({

@@ -1,13 +1,12 @@
 import os
 from datetime import datetime
-from multiprocessing import Pool
 import numpy as np
 import pybamm
+from multiprocessing import Pool
 
 from .DFN import DFN
 from .DC1 import DC1
 from . import ERRORS
-from . import PARAMS
 
 class Metropolis:
     def __init__(self, param_names, params_log, step, model_name, data_file, default_params, current_f,
@@ -142,3 +141,23 @@ class Metropolis:
         )
         
         self.log_file.close()
+        
+        
+def runTask(task, folder):
+    if callable(task["default_params"]):
+        task = dict(task, default_params=task["default_params"]())
+    
+    Metropolis(**task).run(folder)
+
+
+def runPool(tasks, root):
+    jobs = [
+        (task, os.path.join(root, folder))
+        for folder, folder_tasks in tasks.items()
+        for task in folder_tasks
+    ]
+
+    n_proc = min(len(jobs), os.cpu_count())
+
+    with Pool(processes=n_proc) as pool:
+        pool.starmap(runTask, jobs, chunksize=1)
