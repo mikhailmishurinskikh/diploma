@@ -5,8 +5,6 @@ from .. import PARAMS
 def taskDFN(param_names, nsteps=1000, **kwargs):
     task = dict(
         param_names=param_names,
-        params_log=[True] * len(param_names),
-        step=[1] * len(param_names),
         model_name="DFN",
         data_file=PARAMS.root / "Chen2020" / "data1C.data",
         default_params=PARAMS.paramsDFN,
@@ -22,8 +20,6 @@ def taskDFN(param_names, nsteps=1000, **kwargs):
 def taskDC(param_names, nsteps=1000, **kwargs):
     task = dict(
         param_names=param_names,
-        params_log=[True] * len(param_names),
-        step=[1] * len(param_names),
         model_name="DC1",
         data_file=PARAMS.root / "Chen2020" / "data1C.data",
         default_params=PARAMS.paramsDC1,
@@ -41,9 +37,7 @@ if __name__ == "__main__":
     tasks = {
         "walk": [
             # taskDFN(("D_s_anode", "D_s_cathode", "R_p_anode", "R_p_cathode"), nsteps=10000),
-            # taskDC(("s_anode", "s_cathode", "a_anode", "a_cathode"), nsteps=10000),
-            taskDFN(("C_s_0_anode", "C_s_0_cathode", "C_max_anode", "C_max_cathode"), nsteps=10000),
-            taskDC(("C_s_0_anode", "C_s_0_cathode", "C_max_anode", "C_max_cathode"), nsteps=10000),
+            # taskDC(("s_anode", "s_cathode", "a_anode", "a_cathode"), nsteps=10000)
         ],
         "pairs": [
             # taskDFN(("Fk_cathode", "D_s_cathode")),
@@ -52,7 +46,7 @@ if __name__ == "__main__":
             # taskDFN(("D_s_cathode", "D_s_anode")),
             # taskDFN(("R_p_cathode", "D_s_cathode")),
             # taskDFN(("R_p_anode", "D_s_anode")),
-            taskDFN(("R_p_anode", "R_p_cathode")),
+            # taskDFN(("R_p_anode", "R_p_cathode")),
             # taskDFN(("R_p_cathode", "Fk_cathode")),
             # taskDFN(("R_p_anode", "Fk_anode")),
 
@@ -64,30 +58,37 @@ if __name__ == "__main__":
             # taskDC(("s_anode", "a_cathode")),
         ],
         "init": [
-            taskDFN(("C_s_0_anode", "C_s_0_cathode")),
-            taskDC(("C_s_0_anode", "C_s_0_cathode"), w_start=1),
+            # taskDFN(("theta_anode", "theta_cathode"), w_time=1, w_voltage=0, w_start=0, accept_th=0.5),
+            # taskDFN(("C_max_anode", "C_max_cathode"), w_time=1, w_voltage=0, w_start=0, accept_th=0.5),
+            # taskDFN(("theta_cathode", "C_max_cathode"), w_time=1, w_voltage=0, w_start=0, accept_th=0.5),
+            # taskDFN(("theta_anode", "C_max_anode"), w_time=1, w_voltage=0, w_start=0, accept_th=0.5),
+            
+            # taskDFN(("theta_anode", "theta_cathode"), w_time=0, w_voltage=0, w_start=1, accept_th=0.5),
+            # taskDFN(("C_max_anode", "C_max_cathode"), w_time=0, w_voltage=0, w_start=1, accept_th=0.5),
+            # taskDFN(("theta_cathode", "C_max_cathode"), w_time=0, w_voltage=0, w_start=1, accept_th=0.5),
+            # taskDFN(("theta_anode", "C_max_anode"), w_time=0, w_voltage=0, w_start=1, accept_th=0.5),
+            
+            taskDFN(("theta_anode", "theta_cathode"), w_time=1, w_voltage=0, w_start=1, accept_th=0.5),
+            taskDFN(("C_max_anode", "C_max_cathode"), w_time=1, w_voltage=0, w_start=1, accept_th=0.5),
+            taskDFN(("theta_cathode", "C_max_cathode"), w_time=1, w_voltage=0, w_start=1, accept_th=0.5),
+            taskDFN(("theta_anode", "C_max_anode"), w_time=1, w_voltage=0, w_start=1, accept_th=0.5),
         ],
-        "time": [
-            taskDFN(("R_p_cathode", "D_s_cathode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-            taskDFN(("R_p_anode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-            taskDFN(("R_p_cathode", "R_p_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-            taskDFN(("D_s_cathode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        # "time": [
+        #     taskDFN(("R_p_cathode", "D_s_cathode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        #     taskDFN(("R_p_anode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        #     taskDFN(("R_p_cathode", "R_p_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        #     taskDFN(("D_s_cathode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
 
-            taskDC(("s_cathode", "a_cathode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-            taskDC(("s_anode", "a_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-            taskDC(("s_cathode", "s_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-            taskDC(("a_cathode", "a_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
-        ],
+        #     taskDC(("s_cathode", "a_cathode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        #     taskDC(("s_anode", "a_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        #     taskDC(("s_cathode", "s_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        #     taskDC(("a_cathode", "a_anode"), accept_th=0.5, w_voltage=0, w_time=1, w_start=0),
+        # ],
         "start": [
-            taskDFN(("R_p_cathode", "D_s_cathode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
-            taskDFN(("R_p_anode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
-            taskDFN(("R_p_cathode", "R_p_anode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
-            taskDFN(("D_s_cathode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
-
-            taskDC(("s_cathode", "a_cathode"), accept_th=2.5, w_voltage=0, w_time=0, w_start=1),
-            taskDC(("s_anode", "a_anode"), accept_th=2.5, w_voltage=0, w_time=0, w_start=1),
-            taskDC(("s_cathode", "s_anode"), accept_th=2.5, w_voltage=0, w_time=0, w_start=1),
-            taskDC(("a_cathode", "a_anode"), accept_th=2.5, w_voltage=0, w_time=0, w_start=1),
+        #     taskDFN(("R_p_cathode", "D_s_cathode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
+        #     taskDFN(("R_p_anode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
+        #     taskDFN(("R_p_cathode", "R_p_anode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
+        #     taskDFN(("D_s_cathode", "D_s_anode"), accept_th=0.5, w_voltage=0, w_time=0, w_start=1),
         ],
     }
 

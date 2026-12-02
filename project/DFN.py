@@ -177,8 +177,8 @@ class DFN(pybamm.BaseModel):
 
         # Initials conditions
         C_e_0 = pybamm.Parameter("C_e_0")
-        C_s_0_anode = pybamm.Parameter("C_s_0_anode")
-        C_s_0_cathode = pybamm.Parameter("C_s_0_cathode")
+        C_s_0_anode = c_max_anode * pybamm.Parameter("theta_anode")
+        C_s_0_cathode = c_max_cathode * pybamm.Parameter("theta_cathode")
         U_anode_0 = U_anode(C_s_0_anode / c_max_anode)
         U_cathode_0 = U_cathode(C_s_0_cathode / c_max_cathode)
 

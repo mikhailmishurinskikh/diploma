@@ -3,6 +3,23 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 
+BOUNDS = {
+    "Fk_anode":    ((-9, -2), "log"),
+    "Fk_cathode":  ((-9, -2), "log"),
+    "D_s_anode":   ((-17, -9), "log"),
+    "D_s_cathode": ((-17, -9), "log"),
+    "R_p_anode":   ((-7, -4), "log"),
+    "R_p_cathode": ((-7, -4), "log"),
+    "s_anode":     ((0, 5), "log"),
+    "s_cathode":   ((0, 5), "log"),
+    "a_anode":     ((3, 8), "log"),
+    "a_cathode":   ((3, 8), "log"),
+    "theta_anode": ((0, 1), "linear"),
+    "theta_cathode": ((0, 1), "linear"),
+    "C_max_anode": ((1e4, 1e5), "linear"),
+    "C_max_cathode": ((1e4, 1e5), "linear"),
+}
+
 def paramsDFN():
     return pybamm.ParameterValues({
         # Geometry
@@ -56,8 +73,8 @@ def paramsDFN():
 
         # Initial
         "C_e_0": 1000,
-        "C_s_0_anode": 0.9014 * 33133,
-        "C_s_0_cathode": 0.27 * 63104,
+        "theta_anode": 0.9014,
+        "theta_cathode": 0.27,
 
         # Cutoff
         "u_min" : 2.5,
@@ -117,8 +134,8 @@ def paramsDC1():
 
         # Initial
         "C_e_0": 1000,
-        "C_s_0_anode": 0.9014 * 33133,
-        "C_s_0_cathode": 0.27 * 63104,
+        "theta_anode": 0.9014,
+        "theta_cathode": 0.27,
 
         # Cutoff
         "u_min" : 2.5,

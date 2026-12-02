@@ -27,17 +27,3 @@ def calc_errors(data_exp, data_sim, w_voltage=1, w_time=1, w_start=1):
 
 def penalty():
     return np.append(np.full(3, np.inf), np.inf)
-
-
-BOUNDS = {
-    "Fk_anode":    (-9, -2),
-    "Fk_cathode":  (-9, -2),
-    "D_s_anode":   (-17, -9),
-    "D_s_cathode": (-17, -9),
-    "R_p_anode":   (-7, -4),
-    "R_p_cathode": (-7, -4),
-    "s_anode":     (0, 5),
-    "s_cathode":   (0, 5),
-    "a_anode":     (3, 8),
-    "a_cathode":   (3, 8),
-}

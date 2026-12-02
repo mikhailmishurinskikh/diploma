@@ -1,5 +1,8 @@
-from imports import *
 from scipy.optimize import least_squares
+from ..metropolis import runPool
+from .. import PARAMS, ERRORS
+import numpy as np
+import matplotlib.pyplot as plt
 
 def theta_optimize(d, params):
     data = np.loadtxt(d)

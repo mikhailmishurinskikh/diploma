@@ -7,12 +7,13 @@ from multiprocessing import Pool
 from .DFN import DFN
 from .DC1 import DC1
 from . import ERRORS
+from . import PARAMS
 
 class Metropolis:
-    def __init__(self, param_names, params_log, step, model_name, data_file, default_params, current_f,
+    def __init__(self, param_names, model_name, data_file, default_params, current_f,
                  n_steps=1000, accept_th=1.5, seed=0, w_voltage=1, w_time=1, w_start=1):
         self.param_names = param_names
-        self.params_log = params_log
+        self.params_log = [True if PARAMS.BOUNDS[k][1] == "log" else False for k in param_names]
         self.params = default_params
         self.model_name = model_name
         
@@ -26,7 +27,7 @@ class Metropolis:
             
         self.n_steps = n_steps
         self.accept_th = accept_th
-        self.step = np.array(step, dtype=float)
+        self.step = np.array([PARAMS.BOUNDS[k][0][1] - PARAMS.BOUNDS[k][0][0] for k in self.param_names]) * 0.1
         self.rng = np.random.default_rng(seed)    
         
         self.signs = {k: np.sign(v) for k, v in self.inputs.items()}
@@ -35,8 +36,8 @@ class Metropolis:
             np.log10(abs(self.inputs[k])) if lg else self.inputs[k]
             for k, lg in zip(self.param_names, self.params_log)
         ])
-        self.lower = np.array([ERRORS.BOUNDS[k][0] for k in self.param_names])
-        self.upper = np.array([ERRORS.BOUNDS[k][1] for k in self.param_names])
+        self.lower = np.array([PARAMS.BOUNDS[k][0][0] for k in self.param_names])
+        self.upper = np.array([PARAMS.BOUNDS[k][0][1] for k in self.param_names])
 
         self.chain = None
         self.history = None
@@ -153,7 +154,15 @@ class Metropolis:
 
     def run(self, folder):
         os.makedirs(folder, exist_ok=True)
-        self.log_file = open(f"{folder}/{'-'.join(self.param_names)}.log", "w")
+        
+        path = f"{folder}/{'-'.join(self.param_names)}.log"
+        base, ext = os.path.splitext(path)
+        counter = 0
+        while os.path.exists(path):
+            counter += 1
+            path = f"{base}({counter}){ext}"
+
+        self.log_file = open(path, "w")
         self.start_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
         self.find_step_single()
@@ -184,7 +193,7 @@ class Metropolis:
         accepted = self.history[:, 3] < self.accept_th
         columns = ", ".join(f"log10 {k}" if lg else k for k, lg in zip(self.param_names, self.params_log))
 
-        np.savetxt(f"{folder}/{'-'.join(self.param_names)}_{self.model_name}_W{self.w_voltage}-{self.w_time}-{self.w_start}_{self.n_steps}.data", np.column_stack((self.chain, self.history, accepted)),
+        np.savetxt(f"{folder}/{'-'.join(self.param_names)}__{self.model_name}__W{self.w_voltage}-{self.w_time}-{self.w_start}_{self.n_steps}.data", np.column_stack((self.chain, self.history, accepted)),
             header=f"{columns}, voltage error, time error, start error, full error, accepted\n"
             f"model : {self.model_name}\n"
             f"n_steps = {self.n_steps}\n"
