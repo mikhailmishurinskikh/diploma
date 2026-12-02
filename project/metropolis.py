@@ -184,12 +184,14 @@ class Metropolis:
         accepted = self.history[:, 3] < self.accept_th
         columns = ", ".join(f"log10 {k}" if lg else k for k, lg in zip(self.param_names, self.params_log))
 
-        np.savetxt(f"{folder}/{'-'.join(self.param_names)}.data", np.column_stack((self.chain, self.history, accepted)),
+        np.savetxt(f"{folder}/{'-'.join(self.param_names)}_{self.model_name}_W{self.w_voltage}-{self.w_time}-{self.w_start}_{self.n_steps}.data", np.column_stack((self.chain, self.history, accepted)),
             header=f"{columns}, voltage error, time error, start error, full error, accepted\n"
             f"model : {self.model_name}\n"
+            f"n_steps = {self.n_steps}\n"
             f"accept_th = {self.accept_th}%\n"
             f"theta0 = {self.theta0}\n"
             f"accepted percentage = {self.n_acc / (self.n_steps + 1) * 100:.2f}%\n"
+            f"weights: w_voltage = {self.w_voltage}, w_time = {self.w_time}, w_start = {self.w_start}\n"
             f"start time = {self.start_time}\n"
             f"end time = {self.end_time}"
         )
