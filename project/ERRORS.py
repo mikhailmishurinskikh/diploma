@@ -1,6 +1,6 @@
 import numpy as np
 
-def calc_errors(data_exp, data_sim, w_voltage=1, w_time=1, w_start=1):
+def calc_errors(data_exp, data_sim, mid=(0.1, 0.9), n_dots=200, w_voltage=1, w_time=1, w_start=1):
     """
     data is np.column_stack([t, voltage])
     
@@ -10,12 +10,24 @@ def calc_errors(data_exp, data_sim, w_voltage=1, w_time=1, w_start=1):
     t_exp = data_exp[:, 0][-1]
     t_sim = data_sim[:, 0][-1]
     time_error = (t_sim - t_exp) / t_exp
-    
-    t_rmse = np.arange(0, int(t_exp * 0.9) + 1)
+
+
+    def v_norm(data, m):
+        tau = data[:,0] / data[:,0][-1]
+        v = data[:,1]
+        a = np.interp(m[0], tau, v)
+        b = np.interp(m[1], tau, v)
+
+        t = tau[(tau >= m[0]) & (tau <= m[1])]
+        v = (np.interp(t, tau, v) - a) / (b - a)
+        t_grid = np.linspace(m[0], m[1], n_dots)
+
+        return np.column_stack((t_grid, np.interp(t_grid, t, v)))
+
     voltage_error = np.sqrt(np.sum((
-        np.interp(t_rmse, data_exp[:,0], data_exp[:,1]) -
-        np.interp(t_rmse, data_sim[:,0], data_sim[:,1])
-    )**2) / t_rmse.shape[0]) / np.mean(data_exp[:, 1])
+        v_norm(data_exp, mid)[:,1] - v_norm(data_sim, mid)[:,1]
+    )**2) / n_dots)
+
     
     start_error = (data_exp[:,1][0] - data_sim[:,1][0]) / data_exp[:,1][0]
 
