@@ -136,7 +136,7 @@ class Metropolis:
             return ERRORS.penalty()
 
         return ERRORS.calc_errors(self.data, np.column_stack([sol.t, sol["voltage"].entries]),
-                                  self.w_voltage, self.w_time, self.w_start)
+                                  w_voltage=self.w_voltage, w_time=self.w_time, w_start=self.w_start)
 
 
     def propose(self, theta):

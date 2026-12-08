@@ -15,11 +15,9 @@ def calc_errors(data_exp, data_sim, mid=(0.1, 0.9), n_dots=200, w_voltage=1, w_t
     def v_norm(data, m):
         tau = data[:,0] / data[:,0][-1]
         v = data[:,1]
-        a = np.interp(m[0], tau, v)
-        b = np.interp(m[1], tau, v)
 
         t = tau[(tau >= m[0]) & (tau <= m[1])]
-        v = (np.interp(t, tau, v) - a) / (b - a)
+        v = np.interp(t, tau, v)
         t_grid = np.linspace(m[0], m[1], n_dots)
 
         return np.column_stack((t_grid, np.interp(t_grid, t, v)))
@@ -38,4 +36,4 @@ def calc_errors(data_exp, data_sim, mid=(0.1, 0.9), n_dots=200, w_voltage=1, w_t
 
 
 def penalty():
-    return np.append(np.full(3, np.inf), np.inf)
+    return np.append(np.full(3, 100), np.inf)

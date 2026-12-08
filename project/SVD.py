@@ -8,11 +8,12 @@ from . import PARAMS
 
 class Sensitivity:
     def __init__(self, model_name, data_file, default_params, current_f,
-                 rel_step=1e-2, log_step=1e-2, mid=(0.1, 0.9), n_pts=50, name=None):
+                 rel_step=1e-2, log_step=1e-2, mid=(0.0, 1.0), n_pts=200, name=None):
         self.param_names = [k for k in default_params.keys() if k in PARAMS.BOUNDS]
         self.params_log = [True if PARAMS.BOUNDS[k][1] == "log" else False for k in self.param_names]
         self.params = default_params
         self.model_name = model_name
+        self.name = name
 
         self.data = np.loadtxt(data_file)
         self.t_eval = np.linspace(0, self.data[:, 0][-1] * 1.3, 2000)
@@ -107,9 +108,7 @@ class Sensitivity:
         def v_norm(sol, t):
             tau = sol.t / sol.t[-1]
             v = sol["voltage"].entries
-            a = np.interp(self.mid[0], tau, v)
-            b = np.interp(self.mid[1], tau, v)
-            return np.interp(t, tau, (v - a) / (b - a))
+            return np.interp(t, tau, v)
 
         J = np.array([
             self.derivative(

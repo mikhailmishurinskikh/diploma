@@ -1,31 +1,47 @@
 from ..SVD import runTask
 from .. import PARAMS
 
-data_file = PARAMS.root / "Chen2020" / "data1C.data"
+data_file = PARAMS.root / "Chen2020" / "01C.data"
 
-taskDFN = {
-    "model_name": "DFN",
-    "data_file": data_file,
-    "default_params": PARAMS.paramsDFN,
-    "current_f": "constant",
-    "rel_step": 1e-2,
-    "log_step": 1e-2,
-    "mid": (0.1, 0.9),
-    "n_pts": 50,
-}
+def taskDFN():
+    return {
+        "model_name": "DFN",
+        "data_file": data_file,
+        "default_params": PARAMS.paramsDFN,
+        "current_f": "constant",
+        "rel_step": 1e-2,
+        "log_step": 1e-2,
+        "mid": (0.1, 0.9),
+        "n_pts": 50,
+    }
 
-taskDC = {
-    "model_name": "DC1",
-    "data_file": data_file,
-    "default_params": PARAMS.paramsDC1,
-    "current_f": "constant",
-    "rel_step": 1e-2,
-    "log_step": 1e-2,
-    "mid": (0.1, 0.9),
-    "n_pts": 50,
-}
+def taskDC():
+    return {
+        "model_name": "DC1",
+        "data_file": data_file,
+        "default_params": PARAMS.paramsDC1,
+        "current_f": "constant",
+        "rel_step": 1e-2,
+        "log_step": 1e-2,
+        "mid": (0.1, 0.9),
+        "n_pts": 50,
+    }
 
-output_folder = PARAMS.root / "Chen2020" / "sensitivity_results"
 
-runTask({**taskDFN, "mid" : (0.2, 0.5), "name" : "02-05_soc_DFN"}, output_folder)
-runTask({**taskDFN, "mid" : (0.5, 0.8), "name" : "05-08_soc_DFN"}, output_folder)
+if __name__ == "__main__":
+    import os
+    from multiprocessing import Pool
+    
+    output_folder = PARAMS.root / "Chen2020" / "sensitivity_results"
+    
+    jobs = [
+        (
+            {**taskDFN(), "mid": (0.05, 0.95), "data_file" : PARAMS.root / "Chen2020" / f"{C}.data", "name" : f"DFN_{C}"},
+            output_folder
+        )
+        for C in ["01C", "05C", "1C", "1d5C"]
+    ]
+    
+    n_proc = min(len(jobs), os.cpu_count())
+    with Pool(processes=n_proc) as pool:
+        pool.starmap(runTask, jobs, chunksize=1)
